@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyFitCoach - AI Fitness Assistant</title>
+<style>
+    body { margin:0; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); color:#fff; display:flex; flex-direction:column; height:100vh; }
+    h1 { text-align:center; margin:20px 0; font-size:2em; color:#00ffd5; text-shadow:0 0 10px #00ffd5; }
+    #chat-container { flex:1; display:flex; flex-direction:column; padding:20px; overflow-y:auto; border:2px solid #00ffd5; border-radius:15px; margin:0 20px; background:rgba(0,0,0,0.3); box-shadow:0 0 20px #00ffd5; }
+    .message { max-width:70%; margin:10px 0; padding:12px 18px; border-radius:20px; word-wrap:break-word; box-shadow:0 0 10px rgba(0,255,213,0.3); }
+    .user { background:#00ffd5; color:#000; align-self:flex-end; border-bottom-right-radius:0; }
+    .bot { background:#111; color:#00ffd5; align-self:flex-start; border-bottom-left-radius:0; }
+    #input-container { display:flex; padding:10px 20px; border-top:2px solid #00ffd5; background:rgba(0,0,0,0.5); }
+    #message { flex:1; padding:12px; border-radius:25px; border:none; outline:none; font-size:1em; background:rgba(255,255,255,0.1); color:#fff; }
+    #send-btn { margin-left:10px; padding:12px 20px; border:none; border-radius:25px; background:#00ffd5; color:#000; font-weight:bold; cursor:pointer; transition:0.3s; }
+    #send-btn:hover { background:#00c7a3; }
+    #reset-btn { margin-left:10px; padding:12px 20px; border:none; border-radius:25px; background:#ff0055; color:white; font-weight:bold; cursor:pointer; transition:0.3s; }
+    #reset-btn:hover { background:#c7003f; }
+    #chat-container::-webkit-scrollbar { width:8px; }
+    #chat-container::-webkit-scrollbar-thumb { background:#00ffd5; border-radius:10px; }
+</style>
+</head>
+<body>
+
+<h1>MyFitCoach</h1>
+<div id="chat-container"></div>
+
+<div id="input-container">
+    <input type="text" id="message" placeholder="Ask me anything about fitness..." autofocus>
+    <button id="send-btn">Send</button>
+    <button id="reset-btn">Reset</button>
+</div>
+
+<script>
+const chatContainer = document.getElementById("chat-container");
+const messageInput = document.getElementById("message");
+const sendBtn = document.getElementById("send-btn");
+const resetBtn = document.getElementById("reset-btn");
+const user_id = "default_user";
+
+function addMessage(sender, text) {
+    const msgDiv = document.createElement("div");
+    msgDiv.className = "message " + sender;
+    msgDiv.innerText = text;
+    chatContainer.appendChild(msgDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+async function sendMessage() {
+    const message = messageInput.value.trim();
+    if (!message) return;
+    addMessage("user", message);
+    messageInput.value = "";
+
+    try {
+        const response = await fetch("/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: message, user_id: user_id })
+        });
+        const data = await response.json();
+        addMessage("bot", data.response);
+    } catch (error) {
+        addMessage("bot", "Oops! Something went wrong. Try again.");
+    }
+}
+
+async function startConversation() {
+    try {
+        const response = await fetch("/start", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: user_id })
+        });
+        const data = await response.json();
+        addMessage("bot", data.response);
+    } catch (error) {
+        addMessage("bot", "Oops! Cannot start conversation.");
+    }
+}
+
+// Reset user data with confirmation
+resetBtn.addEventListener("click", async () => {
+    const confirmReset = confirm("⚠️ Warning: This will reset all your data and start the bot from the beginning. Are you sure?");
+    if (!confirmReset) return;
+
+    try {
+        await fetch("/reset", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: user_id })
+        });
+        chatContainer.innerHTML = ""; // Clear chat window
+        startConversation(); // Start fresh
+    } catch (err) {
+        addMessage("bot", "Failed to reset. Try again.");
+    }
+});
+
+sendBtn.addEventListener("click", sendMessage);
+messageInput.addEventListener("keypress", function(e){
+    if(e.key === "Enter") sendMessage();
+});
+
+window.onload = startConversation;
+</script>
+
+</body>
+</html>

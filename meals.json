@@ -1,0 +1,22 @@
+{
+  "breakfast": [
+    "Oatmeal with fruits and nuts",
+    "Greek yogurt with honey and berries",
+    "Egg omelette with vegetables"
+  ],
+  "lunch": [
+    "Grilled chicken with quinoa and vegetables",
+    "Salmon with brown rice and broccoli",
+    "Chickpea salad with olive oil and lemon"
+  ],
+  "dinner": [
+    "Grilled fish with sweet potato and salad",
+    "Stir-fried tofu with vegetables",
+    "Chicken or veggie soup with whole-grain bread"
+  ],
+  "snacks": [
+    "Mixed nuts",
+    "Fruit smoothie",
+    "Carrot sticks with hummus"
+  ]
+}

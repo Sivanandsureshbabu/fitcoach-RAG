@@ -1,0 +1,10 @@
+flask
+openai
+tinydb
+python-dotenv
+pandas
+requests
+matplotlib
+seaborn
+plotly
+flask-bootstrap
